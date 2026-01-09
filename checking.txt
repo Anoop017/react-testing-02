@@ -1,0 +1,47 @@
+import dotenv from 'dotenv'
+dotenv.config()
+
+import express from 'express'
+import mongoose from 'mongoose'
+
+const app = express()
+
+app.use(express.json())
+const port = process.env.PORT || 3000
+
+mongoose.connect("mongodb://localhost:27017/newDetails")
+.then(()=>console.log("MongoDB Connected"))
+.catch(err=>console.error("Could Not Conenct to server", err))
+
+const detailsSchema = new mongoose.Schema({
+    name: {
+        type: String
+    }
+})
+
+const Details = mongoose.model("Details", detailsSchema)
+
+
+
+
+app.post('/test', async (req, res) => {
+    try {
+        const newItem = new Details(req.body)
+        await newItem.save()
+
+        res.status(200).json(newItem)
+
+    } catch (error) {
+        res.status(400).json({message:error.message})
+    }
+    
+})
+
+app.get("/", (req, res) => {
+    res.send("Hello World")
+})
+
+
+app.listen(port, () => {
+    console.log(`Started on port ${port}`)
+})
