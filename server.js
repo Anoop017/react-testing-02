@@ -1,39 +1,40 @@
-import express from "express"
-import mongoose from 'mongoose'
 import dotenv from 'dotenv'
-import userSchema from './schema.js'
 dotenv.config()
 
-const app = express()
+import express from "express"
+import mongoose from 'mongoose'
+import cors from 'cors'
+import userSchema from './schema.js'
 
-app.use(express.json())
-
+const app = express();
+app.use(express.json());
 const port = process.env.PORT || 3000
 
+app.use(cors({
+    origin: 'http://localhost:5173'
+}))
 
 
-mongoose.connect("mongodb://localhost:27017/newDetails")
+mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log("MongoDB Connection Success"))
-    .catch(err => console.err("MongoDB Connection Failed", err));
+    .catch(err => console.error("MongoDB Connection Failed", err));
 
+const Details = mongoose.model("Details", userSchema);
 
-const Details = mongoose.model("Details", userSchema)
-
-app.post('/setting', async (req, res) => {
+app.post('/settings1', async (req, res) => {
     try {
         const newUser = new Details(req.body)
         await newUser.save()
+        res.status(201).json(newUser)
     } catch (error) {
         res.status(400).json({ message: error.message })
     }
-})
-
+});
 
 app.get('/', (req, res) => {
-    res.send("Hello World!")
-})
-
+    res.send("Hello World!!!!")
+});
 
 app.listen(port, () => {
     console.log(`Backend Running on PORT:${port}`)
-})
+});

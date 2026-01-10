@@ -2,9 +2,11 @@ import mongoose from 'mongoose'
 
 const userSchema = new mongoose.Schema({
     details:{
-        name:String
+        type:String
     }
 })
+
+
 
 export default userSchema
 
